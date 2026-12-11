@@ -408,6 +408,54 @@ textarea.inp{resize:vertical;min-height:58px;line-height:1.45}
 .log-top{display:flex;gap:8px 10px;align-items:center;flex-wrap:wrap}
 .rec-mini{font-size:16px}
 .fair{font-size:12.5px;color:var(--muted);border-right:3px solid var(--brass);padding-right:10px;margin:0}
+/* ---------- game management ---------- */
+.linkbtn.sm{padding:4px 10px;font-size:13px}
+.gp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.gp{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.gp.hero{border-color:color-mix(in srgb,var(--brass) 55%,var(--line))}
+.gp-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.gp-name{font-weight:500;font-size:16px;flex:1 1 auto;max-width:55%}
+.gp-total{display:flex;flex-direction:column;align-items:flex-end;text-align:left}
+.gp-total b{font-size:24px;color:var(--brass);line-height:1.1}
+.gp-total small{font-size:12px;color:var(--muted)}
+.gp-buys{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
+.gp-note{font-size:12.5px;color:var(--muted);margin:0}
+.gp-owe{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px;background:color-mix(in srgb,var(--bad) 10%,var(--panel-2));border:1px solid color-mix(in srgb,var(--bad) 35%,var(--line));border-radius:10px;padding:6px 10px}
+.gp-more summary{cursor:pointer;color:var(--muted);font-size:13px}
+.gp-more-body{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.buy-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.buy-lbl{font-size:13px;color:var(--muted);min-width:64px}
+.buy-btn{border:1px solid var(--line);background:var(--panel-2);border-radius:10px;padding:9px 12px;cursor:pointer;font-family:var(--f-mono);font-size:14px;font-weight:600;min-width:62px}
+.buy-btn:hover:not(:disabled){border-color:var(--brass);color:var(--brass)}
+.buy-btn:disabled{opacity:.3;cursor:not-allowed}
+.buy-btn.other{font-family:var(--f-body);font-weight:500;min-width:0}
+.buy-other{display:inline-flex;gap:6px;align-items:center}
+.buy-other .inp{width:84px}
+.add-pl{display:grid;grid-template-columns:minmax(140px,240px) minmax(0,1fr);gap:10px;align-items:center}
+@media (max-width:640px){.add-pl{grid-template-columns:minmax(0,1fr)}}
+.buy-sum{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.buy-log{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.buy-log li{display:grid;grid-template-columns:52px minmax(0,1fr) auto auto auto;gap:10px;align-items:center}
+.count-row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.8fr) minmax(120px,1fr) minmax(0,1.2fr);gap:8px 12px;align-items:center;padding-block:10px;border-bottom:1px solid var(--line)}
+.count-row .num-wrap .inp{min-width:80px}
+.count-net{display:flex;flex-direction:column;align-items:flex-end;font-size:14px}
+.count-net b{font-size:17px}
+.count-cash{grid-column:1/-1;font-size:13px}
+.count-cash summary{cursor:pointer;color:var(--muted)}
+.count-cash .num-wrap{max-width:200px;margin-top:6px}
+@media (max-width:640px){.count-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.count-bar{display:flex;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--panel-2);border:1px solid var(--line);font-size:14px}
+.count-bar.good{border-color:color-mix(in srgb,var(--good) 50%,var(--line));color:var(--good)}
+.count-bar.bad{border-color:color-mix(in srgb,var(--bad) 55%,var(--line));color:var(--bad)}
+.count-bar b{color:var(--text)}
+.xfer{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:12px 14px;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.xfer-who{font-size:16px}
+.xfer .amt{font-size:21px;color:var(--brass)}
+.xfer.done{opacity:.5}
+.xfer.done .amt{text-decoration:line-through}
+.xfer-chk{display:inline-flex;align-items:center;gap:4px;color:var(--muted)}
+.game-sum{display:flex!important;gap:12px;flex-wrap:wrap;align-items:baseline}
+@media (max-width:640px){.hide-sm{display:none}}
 @media (max-width:640px){
   .top{gap:10px}
   .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;border-radius:14px}
@@ -2353,37 +2401,125 @@ function adviceSummary(out, r, ctx){
 }
 
 /* =====================================================================
-   10c. Home-game evening — buy-ins, re-buy rules, stop-loss
+   10c. Home cash game — players, buy-ins, table rules, final count, who pays whom
    ===================================================================== */
 const EVE_KEY = 'felt-lab-evening-v1';
+const GAMES_KEY = 'felt-lab-games-v1';
+const QUICK_BUYS = [20, 40, 60, 100];
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const nf = n => Math.round(n).toLocaleString('en-US');
+// money for the settlement is kept in agorot, so splits and sums stay exact
+const toAg = ils => Math.round(ils * 100);
+const shek = ag => { const v = Math.abs(ag) / 100; return (Number.isInteger(v) ? nf(v) : v.toFixed(2).replace(/0$/, '')) + ' ₪'; };
+const sshek = ag => (ag > 0 ? '+' : ag < 0 ? '−' : '') + shek(ag);
+const baseEvening = () => ({ v: 2, cps: 10, sb: 5, bb: 10, norm: 100, seats: 7, tableStyle: 'aggro', startChips: 200,
+  rules: { cap: 60, bigCap: 100, bigAt: 1000, stopLoss: 1000, potManual: null, enforce: true }, bank: { mode: 'end', banker: null } });
+const freshPlayer = p => ({ id: p.id || uid(), hero: !!p.hero, name: p.name, style: p.style || 'unknown', stack: 0, buyIns: 0, cashed: 0, final: null, cashRecv: 0 });
+// a new night keeps the players and their styles; buy-ins, counts and the advisor's log start empty
 function newEvening(prev){
-  const base = { cps: 10, sb: 5, bb: 10, norm: 100, seats: 7, tableStyle: 'aggro', startChips: 200,
-    rules: { cap: 60, bigCap: 100, bigAt: 1000, stopLoss: 1000, potManual: null } };
-  const ev = prev ? { ...base, ...prev, rules: { ...base.rules, ...prev.rules } } : base;
-  const first = ev.startChips / ev.cps;
+  const base = baseEvening();
+  const ev = prev ? { ...base, ...prev, v: 2, rules: { ...base.rules, ...prev.rules }, bank: { ...base.bank, ...prev.bank } } : base;
   const keep = prev && prev.players ? prev.players : [{ id: 'me', hero: true, name: 'אני', style: 'unknown' }];
-  return { ...ev, started: Date.now(), log: [], buys: [],
-    players: keep.map(p => ({ id: p.id || uid(), hero: !!p.hero, name: p.name, style: p.style || 'unknown', stack: ev.startChips, buyIns: first, cashed: 0 })) };
+  return { ...ev, started: Date.now(), log: [], buys: [], done: {}, diffMode: 'fix', players: keep.map(freshPlayer) };
 }
+const syncBuys = ev => { ev.players.forEach(p => { p.buyIns = ev.buys.filter(b => b.pid === p.id).reduce((t, b) => t + b.amt, 0); }); return ev; };
 function loadEvening(){
   const v = load(EVE_KEY, null);
   if (!v || !Array.isArray(v.players) || !v.players.some(p => p.hero)) return newEvening();
-  return { ...newEvening(), ...v, rules: { ...newEvening().rules, ...v.rules }, log: v.log || [], buys: v.buys || [] };
+  const base = baseEvening();
+  const ev = { ...base, ...v, rules: { ...base.rules, ...v.rules }, bank: { ...base.bank, ...v.bank }, log: v.log || [], done: v.done || {}, diffMode: v.diffMode || 'fix' };
+  if (v.v !== 2){
+    // the first version kept only re-buys in `buys` and folded each player's first buy-in into his total
+    const old = v.buys || [];
+    ev.buys = [];
+    ev.players.forEach(p => {
+      const re = old.filter(b => b.id === p.id).reduce((t, b) => t + b.amt, 0);
+      if ((p.buyIns || 0) - re > 0) ev.buys.push({ bid: uid(), ts: v.started || Date.now(), pid: p.id, amt: p.buyIns - re, paid: false });
+    });
+    old.forEach(b => ev.buys.push({ bid: uid(), ts: b.ts, pid: b.id, amt: b.amt, paid: false }));
+    ev.v = 2;
+  }
+  ev.players = ev.players.map(p => ({ final: null, cashRecv: 0, cashed: 0, ...p }));
+  return syncBuys(ev);
 }
 const heroOf = ev => ev.players.find(p => p.hero) || ev.players[0];
 // "the table's pot" = everything the players bought in tonight (₪), unless it was typed in by hand
 const tableMoney = ev => ev.rules.potManual != null ? ev.rules.potManual : ev.players.reduce((t, p) => t + (p.buyIns || 0), 0);
-function rebuyInfo(ev, p){
-  const R = ev.rules, big = tableMoney(ev) >= R.bigAt, cap = big ? R.bigCap : R.cap;
-  const stackNis = (p.stack || 0) / ev.cps;
+const rebuyCap = ev => tableMoney(ev) >= ev.rules.bigAt ? ev.rules.bigCap : ev.rules.cap;
+// may this player buy `amt` ₪ now? The night's first buy-in is not a re-buy, so only the stop-loss applies to it.
+function buyCheck(ev, p, amt){
+  const R = ev.rules, first = !(p.buyIns > 0), cap = rebuyCap(ev);
   const lossRoom = R.stopLoss - ((p.buyIns || 0) - (p.cashed || 0));
-  const max = Math.max(0, Math.min(cap, lossRoom));
   let why = null;
-  if (stackNis >= cap) why = `יש ${fmt(stackNis)} ₪ בערימה – קונים רק מתחת ל-${cap} ₪`;
-  else if (max <= 0) why = `הגיע לתקרת ההפסד (${nf(R.stopLoss)} ₪)`;
-  return { big, cap, stackNis, lossRoom, max, ok: !why, why };
+  if (amt > lossRoom) why = lossRoom > 0 ? `נשארו ${nf(lossRoom)} ₪ עד תקרת ההפסד` : `הגיע לתקרת ההפסד (${nf(R.stopLoss)} ₪)`;
+  else if (!first && amt > cap) why = `קנייה חוזרת עד ${cap} ₪`;
+  return { ok: !why || !R.enforce, why, cap, first, lossRoom };
+}
+function addBuy(ev, pid, amt){
+  const p = ev.players.find(x => x.id === pid);
+  ev.buys.push({ bid: uid(), ts: Date.now(), pid, amt, paid: ev.bank.mode === 'banker' });
+  p.stack = (p.stack || 0) + amt * ev.cps;
+}
+function dropBuy(ev, bid){
+  const b = ev.buys.find(x => x.bid === bid);
+  if (!b) return;
+  ev.buys = ev.buys.filter(x => x !== b);
+  const p = ev.players.find(x => x.id === b.pid);
+  if (p) p.stack = Math.max(0, (p.stack || 0) - b.amt * ev.cps);
+}
+// fewest transfers: equal debts and credits pair off first, then the biggest debtor pays the biggest creditor
+function minTransfers(bal){
+  const cr = bal.filter(b => b.ag > 0).map(b => ({ ...b })), db = bal.filter(b => b.ag < 0).map(b => ({ id: b.id, ag: -b.ag }));
+  const out = [];
+  for (const d of db){
+    const c = cr.find(x => x.ag > 0 && x.ag === d.ag);
+    if (c){ out.push({ from: d.id, to: c.id, ag: d.ag }); c.ag = 0; d.ag = 0; }
+  }
+  for (;;){
+    const d = db.filter(x => x.ag > 0).sort((a, b) => b.ag - a.ag)[0], c = cr.filter(x => x.ag > 0).sort((a, b) => b.ag - a.ag)[0];
+    if (!d || !c) break;
+    const x = Math.min(d.ag, c.ag);
+    out.push({ from: d.id, to: c.id, ag: x });
+    d.ag -= x; c.ag -= x;
+  }
+  return out;
+}
+// net = chips at the end − buy-ins. With a banker, cash already handed over during the game is taken into account,
+// so the transfers are only what is still owed.
+function settleGame(ev){
+  const bm = ev.bank.mode === 'banker' ? ev.players.find(p => p.id === ev.bank.banker) || null : null;
+  const rows = ev.players.filter(p => p.buyIns > 0 || p === bm).map(p => ({ p, b: toAg(p.buyIns), c: p.final == null ? null : Math.round(p.final * 100 / ev.cps) }));
+  rows.forEach(r => { if (r.b === 0 && r.c == null) r.c = 0; });
+  const missing = rows.filter(r => r.c == null).map(r => r.p);
+  const bought = rows.reduce((t, r) => t + r.b, 0), counted = rows.reduce((t, r) => t + (r.c || 0), 0);
+  const res = { rows, missing, bought, counted, diff: counted - bought, needBanker: ev.bank.mode === 'banker' && !bm, banker: bm };
+  if (!rows.some(r => r.b > 0) || missing.length || res.needBanker) return res;
+  if (res.diff && ev.diffMode !== 'split') return { ...res, blocked: true };
+  const pl = rows.filter(r => r.b > 0);
+  const share = Math.trunc(res.diff / pl.length), rem = res.diff - share * pl.length;
+  pl.forEach((r, i) => { r.adj = res.diff ? -(share + (i < Math.abs(rem) ? Math.sign(rem) : 0)) : 0; });
+  rows.forEach(r => { r.out = r.c + (r.adj || 0); r.net = r.out - r.b; });
+  const paid = pid => toAg(ev.buys.filter(b => b.pid === pid && b.paid).reduce((t, b) => t + b.amt, 0));
+  let held = 0;
+  rows.forEach(r => { r.pos = 0; if (bm){ const pd = paid(r.p.id), rc = toAg(r.p.cashRecv || 0); r.pos = rc - pd; held += pd - rc; } });
+  if (bm) rows.find(r => r.p === bm).pos += held;
+  return { ...res, ok: true, held, transfers: minTransfers(rows.map(r => ({ id: r.p.id, ag: r.net - r.pos }))) };
+}
+const xferKey = t => `${t.from}>${t.to}>${t.ag}`;
+const dateHe = ts => new Date(ts).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric', year: 'numeric' });
+function gameRecord(ev, s){
+  const nm = id => (ev.players.find(p => p.id === id) || {}).name || '?';
+  return { id: uid(), ts: Date.now(), started: ev.started, total: s.bought,
+    players: s.rows.filter(r => r.b > 0).map(r => ({ name: r.p.name, hero: !!r.p.hero, b: r.b, out: r.out, net: r.net })),
+    transfers: s.transfers.map(t => ({ from: nm(t.from), to: nm(t.to), ag: t.ag })) };
+}
+// a plain-text summary to paste into the group chat
+function gameText(g){
+  const L = [`סיכום ערב פוקר · ${dateHe(g.started || g.ts)}`, `קנו בסך הכל: ${shek(g.total)} · ${g.players.length} שחקנים`, '', 'תוצאות:'];
+  [...g.players].sort((a, b) => b.net - a.net).forEach(r => L.push(`${r.name}: ${sshek(r.net)} (קנה ${shek(r.b)}, יצא עם ${shek(r.out)})`));
+  L.push('', g.transfers.length ? 'מי משלם למי:' : 'אין העברות – כולם יצאו מאוזנים.');
+  g.transfers.forEach(t => L.push(`${t.from} משלם ל${t.to}: ${shek(t.ag)}`));
+  return L.join('\n');
 }
 
 /* =====================================================================
@@ -3286,7 +3422,7 @@ const STYLE_OPTS = [['unknown', 'לא ידוע'], ...ADV_STYLE_KEYS.map(k => [k,
 const LINE_OPTS = [['', '—'], ['check', 'צ׳ק'], ['bet', 'הימר'], ['call', 'קרא'], ['raise', 'העלה']];
 const RANKS_DESC = [12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0];
 const newOpp = () => ({ pid: '', name: '', style: '', stack: '', flop: '', turn: '', now: '' });
-const newForm = ev => ({ key: uid(), hero: [null, null], board: [null, null, null, null, null], pos: 'BTN', stack: String(heroOf(ev).stack),
+const newForm = ev => ({ key: uid(), hero: [null, null], board: [null, null, null, null, null], pos: 'BTN', stack: String(heroOf(ev).stack || ev.startChips),
   pre: 'first_in', limpers: 1, raiseTo: String(ev.norm), callers: 0, heroIn: String(ev.norm),
   pot: '', toCall: '', ip: true, agg: 'opponent', opps: [newOpp()] });
 function formToRaw(f, ev){
@@ -3647,98 +3783,6 @@ function LiveChat({ ev, onResult, onOpenSpot, goForm }){
 }
 
 /* --- the evening: players, buy-ins, re-buy rules, stop-loss --- */
-function EveningView({ ev, setEv }){
-  const [buying, setBuying] = useState(null);
-  const [confirmNew, setConfirmNew] = useState(false);
-  const upd = fn => setEv(e => { const n = structuredClone(e); fn(n); return n; });
-  const setP = (id, patch) => upd(n => { Object.assign(n.players.find(p => p.id === id), patch); });
-  const hero = heroOf(ev), total = tableMoney(ev), R = ev.rules;
-  const hr = rebuyInfo(ev, hero);
-  const heroNis = hero.stack / ev.cps, heroNet = heroNis + (hero.cashed || 0) - hero.buyIns;
-  const doBuy = () => {
-    const p = ev.players.find(x => x.id === buying.id), info = rebuyInfo(ev, p);
-    const amt = Math.round(numOrNull(buying.amt) || 0);
-    if (!info.ok || amt <= 0 || amt > info.max) return;
-    upd(n => { const q = n.players.find(x => x.id === p.id); q.buyIns += amt; q.stack += amt * n.cps; n.buys.push({ ts: Date.now(), id: p.id, name: p.name, amt }); });
-    setBuying(null);
-  };
-  const numSet = (path, v) => upd(n => { const x = numOrNull(v); if (x == null || (x <= 0 && path !== 'r.potManual')) return; if (path.startsWith('r.')) n.rules[path.slice(2)] = x; else n[path] = x; });
-  return html`<div className="col">
-    <section className="panel">
-      <h3>הערב שלי</h3>
-      <div className="stat-tiles">
-        <div className="tile"><div className="lbl">קנית</div><div className="val">${nf(hero.buyIns)} ₪</div><div className="sub">${hero.buyIns * ev.cps} צ׳יפים</div></div>
-        <div className="tile"><div className="lbl">בערימה</div><div className="val">${fmt(heroNis)} ₪</div><div className="sub">${hero.stack} צ׳יפים</div></div>
-        <div className="tile"><div className="lbl">מאזן</div><div className=${'val ' + (heroNet >= 0 ? 'pos-net' : 'neg-net')}><bdi dir="ltr">${signed(heroNet)}</bdi></div><div className="sub">₪, לפי הערימה עכשיו</div></div>
-        <div className="tile"><div className="lbl">עד תקרת ההפסד</div><div className="val">${nf(Math.max(0, hr.lossRoom))} ₪</div><div className="sub">מתוך ${nf(R.stopLoss)} ₪</div></div>
-      </div>
-      <div className="meter" style=${{ marginTop: '12px' }} aria-label="כמה מתקרת ההפסד כבר בפנים"><div className="zone" style=${{ left: 0, width: Math.min(100, hero.buyIns / R.stopLoss * 100) + '%', background: hero.buyIns >= R.stopLoss * 0.7 ? 'color-mix(in srgb,var(--bad) 45%,transparent)' : undefined }}></div></div>
-      <p className="plain">${hr.ok ? `מותר לך לקנות עכשיו עד ${hr.max} ₪.` : `קנייה חוזרת לא מותרת עכשיו: ${hr.why}.`} ${hero.buyIns >= R.stopLoss * 0.7 && hero.buyIns < R.stopLoss ? 'אתה קרוב לתקרה – זה זמן טוב לעצור ולחשוב.' : ''}</p>
-    </section>
-    <section className="panel">
-      <h3>השחקנים הערב</h3>
-      <p className="plain" style=${{ marginTop: 0 }}>הסגנון של כל שחקן משנה את ההמלצות: מול "אגרסיבי" היועץ קורא יותר, מול "סלע" מקפל יותר. את הערימות מספיק לעדכן מדי פעם.</p>
-      ${ev.players.map(p => {
-        const info = rebuyInfo(ev, p), nis0 = p.stack / ev.cps, net = nis0 + (p.cashed || 0) - p.buyIns;
-        return html`<div key=${p.id} className="pl-row">
-          <input className="inp" aria-label="שם" value=${p.name} onChange=${e => setP(p.id, { name: e.target.value })} />
-          <select className="inp" aria-label="סגנון" value=${p.style} onChange=${e => setP(p.id, { style: e.target.value })}>${STYLE_OPTS.map(([k, n]) => html`<option key=${k} value=${k}>${p.hero && k === 'unknown' ? 'אני' : n}</option>`)}</select>
-          <div className="num-wrap pl-stack"><input className="inp mono" type="number" inputMode="numeric" min="0" step="10" aria-label="ערימה בצ׳יפים" value=${p.stack} onChange=${e => { const v = numOrNull(e.target.value); if (v != null) setP(p.id, { stack: v }); }} /><span className="muted small">צ׳יפים</span></div>
-          ${p.hero ? html`<span></span>` : html`<button type="button" className="linkbtn" aria-label=${'הסר את ' + p.name} onClick=${() => upd(n => { n.players = n.players.filter(x => x.id !== p.id); })}>✕</button>`}
-          <div className="pl-meta">
-            <span className="muted">קנה ${nf(p.buyIns)} ₪ · בערימה ${fmt(nis0)} ₪ · מאזן <bdi dir="ltr" className=${net > 0 ? 'pos-net' : net < 0 ? 'neg-net' : ''}>${signed(net)}</bdi> ₪</span>
-            ${info.ok ? html`<button type="button" className="linkbtn" onClick=${() => setBuying({ id: p.id, amt: String(info.max) })}>קנייה חוזרת (עד ${info.max} ₪)</button>` : html`<span className="pill out">${info.why}</span>`}
-          </div>
-          ${buying && buying.id === p.id ? html`<div className="buy-box">
-            <label htmlFor="buy-amt">כמה ₪</label>
-            <input id="buy-amt" className="inp mono" type="number" inputMode="numeric" min="1" max=${info.max} value=${buying.amt} onChange=${e => setBuying({ ...buying, amt: e.target.value })} />
-            <span className="muted small">= ${Math.round((numOrNull(buying.amt) || 0) * ev.cps)} צ׳יפים</span>
-            ${(numOrNull(buying.amt) || 0) > info.max ? html`<span className="pill out">מקסימום ${info.max} ₪</span>` : null}
-            <button type="button" className="btn raise" style=${{ flex: '0 0 auto', padding: '8px 16px' }} disabled=${!(numOrNull(buying.amt) > 0 && numOrNull(buying.amt) <= info.max)} onClick=${doBuy}>אישור</button>
-            <button type="button" className="linkbtn" onClick=${() => setBuying(null)}>ביטול</button>
-          </div>` : null}
-        </div>`;
-      })}
-      <div style=${{ marginTop: '12px' }}><button type="button" className="linkbtn" onClick=${() => upd(n => { n.players.push({ id: uid(), hero: false, name: `שחקן ${n.players.length}`, style: 'unknown', stack: n.startChips, buyIns: n.startChips / n.cps, cashed: 0 }); })}>+ הוסף שחקן</button></div>
-    </section>
-    <section className="panel col" style=${{ gap: '12px' }}>
-      <h3 style=${{ margin: 0 }}>חוקי הקנייה</h3>
-      <div className="callout">
-        <b>הקופה הכללית הערב: ${nf(total)} ₪</b> <span className="muted">${R.potManual != null ? '(הוזן ידנית)' : '(סכום הקניות של כל השחקנים ברשימה)'}</span>
-        <p style=${{ margin: '6px 0 0' }}>${total >= R.bigAt ? `עברנו ${nf(R.bigAt)} ₪ – קנייה חוזרת עד ${R.bigCap} ₪, למי שיש פחות מ-${R.bigCap} ₪ בערימה.` : `קנייה חוזרת עד ${R.cap} ₪, למי שיש פחות מ-${R.cap} ₪ בערימה. מעל ${nf(R.bigAt)} ₪ בקופה הכללית: עד ${R.bigCap} ₪.`} תקרת הפסד לשחקן: ${nf(R.stopLoss)} ₪ לערב, כולל הכניסה הראשונה.</p>
-      </div>
-      <div className="fgrid">
-        <${NumIn} id="r-cap" label="קנייה חוזרת עד (₪)" value=${R.cap} step=${5} onChange=${v => numSet('r.cap', v)} />
-        <${NumIn} id="r-bigat" label="קנייה מורחבת מקופה של (₪)" value=${R.bigAt} step=${50} onChange=${v => numSet('r.bigAt', v)} />
-        <${NumIn} id="r-bigcap" label="קנייה מורחבת עד (₪)" value=${R.bigCap} step=${5} onChange=${v => numSet('r.bigCap', v)} />
-        <${NumIn} id="r-stop" label="תקרת הפסד לערב (₪)" value=${R.stopLoss} step=${50} onChange=${v => numSet('r.stopLoss', v)} />
-      </div>
-      <label className="switch" style=${{ alignSelf: 'flex-start' }}><input id="r-manual" type="checkbox" checked=${R.potManual != null} onChange=${e => upd(n => { n.rules.potManual = e.target.checked ? tableMoney(n) : null; })} />להזין את הקופה הכללית ידנית</label>
-      ${R.potManual != null ? html`<${NumIn} id="r-pot" label="הקופה הכללית (₪)" value=${R.potManual} step=${10} onChange=${v => numSet('r.potManual', v)} />` : null}
-      <p className="plain" style=${{ margin: 0 }}>איך פירשנו את החוקים: "הקופה הכללית" = כל הכסף שכל השחקנים קנו בו הערב. תקרת ההפסד נבדקת לפי כל מה שהשחקן קנה, פחות מה שפדה – כך שקנייה שתעבור את התקרה לא מותרת. אם אצלכם זה עובד אחרת, אפשר לשנות את המספרים או להזין את הקופה ידנית.</p>
-    </section>
-    <section className="panel col" style=${{ gap: '12px' }}>
-      <h3 style=${{ margin: 0 }}>הגדרות המשחק</h3>
-      <div className="fgrid">
-        <${NumIn} id="g-cps" label="צ׳יפים לכל ₪" value=${ev.cps} step=${1} onChange=${v => numSet('cps', v)} />
-        <${NumIn} id="g-sb" label="בליינד קטן" value=${ev.sb} step=${1} onChange=${v => numSet('sb', v)} />
-        <${NumIn} id="g-bb" label="בליינד גדול" value=${ev.bb} step=${1} onChange=${v => numSet('bb', v)} />
-        <${NumIn} id="g-norm" label="פתיחה רגילה בשולחן" value=${ev.norm} cps=${ev.cps} onChange=${v => numSet('norm', v)} />
-        <${NumIn} id="g-seats" label="שחקנים בשולחן" value=${ev.seats} step=${1} onChange=${v => numSet('seats', v)} />
-        <${NumIn} id="g-start" label="כניסה ראשונה (צ׳יפים)" value=${ev.startChips} cps=${ev.cps} onChange=${v => numSet('startChips', v)} />
-      </div>
-      <${Choice} label="איך השולחן משחק (כשלא הגדרת סגנון)" value=${ev.tableStyle} options=${ADV_STYLE_KEYS.map(k => [k, ADV_STYLES[k].he])} onChange=${v => upd(n => { n.tableStyle = v; })} />
-      <p className="plain" style=${{ margin: 0 }}>"פתיחה רגילה" היא הגודל שבו נכנסים בדרך כלל לפני הפלופ (אצלכם בערך 100–200). כל ההמלצות לפני הפלופ נמדדות ביחס אליה.</p>
-    </section>
-    <div style=${{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
-      ${confirmNew ? html`<${React.Fragment}><span className="muted">להתחיל ערב חדש? הקניות, הערימות והיומן יתאפסו. השחקנים והסגנונות נשמרים.</span>
-          <button className="linkbtn danger" onClick=${() => { setEv(newEvening(ev)); setConfirmNew(false); }}>כן, ערב חדש</button>
-          <button className="linkbtn" onClick=${() => setConfirmNew(false)}>ביטול</button><//>`
-        : html`<button className="linkbtn danger" onClick=${() => setConfirmNew(true)}>ערב חדש</button>`}
-    </div>
-  </div>`;
-}
-
 /* --- the log: what the advisor said tonight, and what you did --- */
 function LiveLog({ ev, setEv, goAsk }){
   const [confirm, setConfirm] = useState(false);
@@ -3790,11 +3834,10 @@ function LiveLog({ ev, setEv, goAsk }){
   </div>`;
 }
 
-const LIVE_SUBS = [['ask', 'שאלה'], ['chat', 'צ׳אט'], ['evening', 'הערב'], ['log', 'יומן']];
-function LiveView(){
-  const [ev, setEvRaw] = useState(loadEvening);
-  const setEv = useCallback(fn => setEvRaw(e => { const n = typeof fn === 'function' ? fn(e) : fn; save(EVE_KEY, n); return n; }), []);
-  const [sub, setSub] = useState(LIVE_MEM.sub || 'ask');
+const LIVE_SUBS = [['ask', 'שאלה'], ['chat', 'צ׳אט'], ['log', 'יומן']];
+function LiveView({ goTo }){
+  const [ev, setEv] = useEvening();
+  const [sub, setSub] = useState(LIVE_SUBS.some(x => x[0] === LIVE_MEM.sub) ? LIVE_MEM.sub : 'ask');
   const [result, setResult] = useState(LIVE_MEM.last);
   const [formKey, setFormKey] = useState(0);
   const resRef = useRef(null);
@@ -3825,6 +3868,7 @@ function LiveView(){
       </div>
       <div className="seg subtabs" role="group" aria-label="היועץ">${LIVE_SUBS.map(([k, n]) => html`<button key=${k} type="button" aria-pressed=${sub === k} onClick=${() => setSub(k)}>${n}${k === 'log' && ev.log.length ? ` (${ev.log.length})` : ''}</button>`)}</div>
       <p className="fair">הוגנות: באמצע יד על כסף – רק אם כל השולחן יודע ומסכים. אחרת, השתמש ביועץ בין הידיים ואחרי הערב, כדי ללמוד.</p>
+      <p className="plain" style=${{ margin: 0 }}>השחקנים, הסגנונות שלהם, הקניות וחוקי השולחן מנוהלים בלשונית <button type="button" className="linkbtn sm" onClick=${() => goTo('game')}>ניהול משחק</button></p>
     </section>
     ${sub === 'ask' ? html`<div className="advise">
       <${LiveForm} key=${formKey} ev=${ev} setEv=${setEv} onResult=${onResult} />
@@ -3834,8 +3878,280 @@ function LiveView(){
       </div></section>`}</div>
     </div>` : null}
     ${sub === 'chat' ? html`<${LiveChat} ev=${ev} onResult=${onResult} onOpenSpot=${openSpot} goForm=${() => setSub('ask')} />` : null}
-    ${sub === 'evening' ? html`<${EveningView} ev=${ev} setEv=${setEv} />` : null}
     ${sub === 'log' ? html`<${LiveLog} ev=${ev} setEv=${setEv} goAsk=${() => setSub('ask')} />` : null}
+  </div>`;
+}
+
+/* --- the evening's state, shared by the advisor and the game tab (both read it from localStorage when they open) --- */
+function useEvening(){
+  const [ev, setEvRaw] = useState(loadEvening);
+  const setEv = useCallback(fn => setEvRaw(e => { const n = typeof fn === 'function' ? fn(e) : fn; save(EVE_KEY, n); return n; }), []);
+  const upd = useCallback(fn => setEv(e => { const n = structuredClone(e); fn(n); return syncBuys(n); }), [setEv]);
+  return [ev, setEv, upd];
+}
+
+/* ----------------------------- Game management ----------------------------- */
+const GAME_MEM = { sub: null };
+function BuyButtons({ ev, p, upd, label }){
+  const [other, setOther] = useState(null);
+  const buy = amt => upd(n => addBuy(n, p.id, amt));
+  const oAmt = Math.round(numOrNull(other) || 0), oChk = oAmt > 0 ? buyCheck(ev, p, oAmt) : null;
+  return html`<div className="buy-row">
+    ${label ? html`<span className="buy-lbl">${label}</span>` : null}
+    ${QUICK_BUYS.map(a => { const c = buyCheck(ev, p, a); return html`<button key=${a} type="button" className=${'buy-btn' + (c.why ? ' warn' : '')} disabled=${!c.ok}
+      title=${c.why || ''} aria-label=${`${p.name} קונה ב-${a} ₪`} onClick=${() => buy(a)}>${a} ₪</button>`; })}
+    ${other == null ? html`<button type="button" className="buy-btn other" onClick=${() => setOther('')}>סכום אחר</button>`
+      : html`<span className="buy-other">
+        <input className="inp mono" type="number" inputMode="numeric" min="1" aria-label="סכום בשקלים" placeholder="₪" value=${other} onChange=${e => setOther(e.target.value)} />
+        <button type="button" className="buy-btn" disabled=${!oChk || !oChk.ok} title=${oChk && oChk.why || ''} onClick=${() => { buy(oAmt); setOther(null); }}>קנה</button>
+        <button type="button" className="linkbtn" aria-label="ביטול" onClick=${() => setOther(null)}>✕</button>
+      </span>`}
+  </div>`;
+}
+function PlayerCard({ ev, p, upd }){
+  const [confirm, setConfirm] = useState(false);
+  const mine = ev.buys.filter(b => b.pid === p.id);
+  const c = buyCheck(ev, p, Math.min(...QUICK_BUYS));
+  const unpaid = ev.bank.mode === 'banker' ? mine.filter(b => !b.paid).reduce((t, b) => t + b.amt, 0) : 0;
+  const near = c.lossRoom <= ev.rules.stopLoss * 0.3;
+  return html`<div className=${'gp' + (p.hero ? ' hero' : '')}>
+    <div className="gp-top">
+      <input className="inp gp-name" aria-label="שם השחקן" value=${p.name} onChange=${e => upd(n => { n.players.find(x => x.id === p.id).name = e.target.value; })} />
+      <div className="gp-total"><b className="mono">${nf(p.buyIns)} ₪</b><small>${mine.length === 1 ? 'קנייה אחת' : `${mine.length} קניות`} · ${nf(p.buyIns * ev.cps)} צ׳יפים</small></div>
+    </div>
+    <div className="gp-buys"><span className="mono"><bdi dir="ltr">${mine.map(b => b.amt).join(' + ')}</bdi></span>
+      <button type="button" className="linkbtn sm" onClick=${() => upd(n => dropBuy(n, mine[mine.length - 1].bid))}>בטל את האחרונה</button></div>
+    <${BuyButtons} ev=${ev} p=${p} upd=${upd} label="קנייה חוזרת" />
+    <p className="gp-note">${c.why ? c.why + '. ' : `קנייה חוזרת עד ${c.cap} ₪, ורק למי שיש פחות מ-${c.cap} ₪ בערימה.`}${near && c.lossRoom > 0 && !c.why ? ` נשארו ${nf(c.lossRoom)} ₪ עד תקרת ההפסד.` : ''}</p>
+    ${unpaid > 0 ? html`<div className="gp-owe"><span>עוד לא שילם לבנקאי: <b>${nf(unpaid)} ₪</b></span>
+      <button type="button" className="linkbtn sm" onClick=${() => upd(n => { n.buys.forEach(b => { if (b.pid === p.id) b.paid = true; }); })}>שילם</button></div>` : null}
+    <details className="gp-more"><summary>עוד</summary>
+      <div className="gp-more-body">
+        <label className="field"><span className="lbl">סגנון (בשביל היועץ)</span>
+          <select className="inp" value=${p.style} onChange=${e => upd(n => { n.players.find(x => x.id === p.id).style = e.target.value; })}>${STYLE_OPTS.map(([k, nm]) => html`<option key=${k} value=${k}>${nm}</option>`)}</select></label>
+        ${p.hero ? null : confirm ? html`<div className="btn-row"><span className="muted small">למחוק את ${p.name} ואת כל הקניות שלו?</span>
+            <button type="button" className="linkbtn danger sm" onClick=${() => upd(n => { n.players = n.players.filter(x => x.id !== p.id); n.buys = n.buys.filter(b => b.pid !== p.id); })}>כן</button>
+            <button type="button" className="linkbtn sm" onClick=${() => setConfirm(false)}>לא</button></div>`
+          : html`<button type="button" className="linkbtn danger sm" onClick=${() => setConfirm(true)}>הסר מהרשימה</button>`}
+      </div>
+    </details>
+  </div>`;
+}
+function GamePlayers({ ev, upd }){
+  const [name, setName] = useState('');
+  const active = ev.players.filter(p => p.buyIns > 0), idle = ev.players.filter(p => !(p.buyIns > 0));
+  const addNew = amt => {
+    const nm = name.trim() || `שחקן ${ev.players.length + 1}`;
+    upd(n => {
+      let p = n.players.find(x => x.name.trim() === nm);
+      if (!p){ p = freshPlayer({ name: nm }); n.players.push(p); }
+      addBuy(n, p.id, amt);
+    });
+    setName('');
+  };
+  const total = ev.players.reduce((t, p) => t + p.buyIns, 0);
+  const banker = ev.bank.mode === 'banker';
+  return html`<div className="col">
+    <section className="panel col" style=${{ gap: '12px' }}>
+      <h3 style=${{ margin: 0 }}>שחקן חדש נכנס</h3>
+      <div className="add-pl">
+        <input className="inp" aria-label="שם השחקן" placeholder="שם" value=${name} onChange=${e => setName(e.target.value)} />
+        <div className="buy-row"><span className="buy-lbl">כניסה ב-</span>${QUICK_BUYS.map(a => html`<button key=${a} type="button" className="buy-btn" onClick=${() => addNew(a)}>${a} ₪</button>`)}</div>
+      </div>
+      ${idle.length ? html`<div className="col" style=${{ gap: '8px' }}><span className="ex-lbl">עוד לא קנו הערב</span>
+        ${idle.map(p => html`<${BuyButtons} key=${p.id} ev=${ev} p=${p} upd=${upd} label=${p.name + (p.hero && p.name !== 'אני' ? ' (אני)' : '')} />`)}</div>` : null}
+    </section>
+    ${active.length ? html`<div className="gp-grid">${active.map(p => html`<${PlayerCard} key=${p.id} ev=${ev} p=${p} upd=${upd} />`)}</div>`
+      : html`<section className="panel"><div className="empty"><h2>עוד אף אחד לא קנה</h2><p>הוסף שחקן ולחץ על סכום הכניסה. כל קנייה נרשמת עם השעה, ובסוף הערב תקבל חישוב של מי משלם למי.</p></div></section>`}
+    ${ev.buys.length ? html`<section className="panel">
+      <div className="buy-sum"><span>סה״כ קנו הערב: <b className="mono">${nf(total)} ₪</b> = ${nf(total * ev.cps)} צ׳יפים על השולחן</span>${banker ? html`<span className="muted small">${ev.buys.every(b => b.paid) ? 'כל הקניות שולמו לבנקאי' : `לא שולם לבנקאי: ${nf(ev.buys.filter(b => !b.paid).reduce((t, b) => t + b.amt, 0))} ₪`}</span>` : null}</div>
+      <details className="explain-box"><summary>כל הקניות (${ev.buys.length})</summary>
+        <ul className="buy-log">${[...ev.buys].reverse().map(b => { const p = ev.players.find(x => x.id === b.pid); return html`<li key=${b.bid}>
+          <span className="mono muted small">${new Date(b.ts).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })}</span>
+          <span>${p ? p.name : '?'}</span><b className="mono">${b.amt} ₪</b>
+          ${banker ? html`<label className="small"><input type="checkbox" checked=${b.paid} onChange=${e => upd(n => { n.buys.find(x => x.bid === b.bid).paid = e.target.checked; })} /> שולם</label>` : null}
+          <button type="button" className="linkbtn sm" aria-label="מחק קנייה" onClick=${() => upd(n => dropBuy(n, b.bid))}>✕</button>
+        </li>`; })}</ul>
+      </details>
+    </section>` : null}
+  </div>`;
+}
+function GameEnd({ ev, setEv, upd, onClosed }){
+  const [copy, setCopy] = useState(null);
+  const [closing, setClosing] = useState(false);
+  const s = settleGame(ev);
+  const banker = ev.bank.mode === 'banker';
+  const players = s.rows.filter(r => r.b > 0);
+  const counted = players.filter(r => r.c != null).length;
+  const pl = id => ev.players.find(p => p.id === id) || { name: '?' };
+  // you are "אתה" / "לך" here, whatever name you gave yourself
+  const xferWho = t => { const f = pl(t.from), to = pl(t.to);
+    return f.hero ? html`<b>אתה</b> <span className="muted">משלם ל</span><b>${to.name}</b>` : to.hero ? html`<b>${f.name}</b> <span className="muted">משלם</span> <b>לך</b>` : html`<b>${f.name}</b> <span className="muted">משלם ל</span><b>${to.name}</b>`; };
+  const heroIn = players.some(r => r.p.hero && r.p.name.trim() === 'אני');
+  const setP = (id, patch) => upd(n => Object.assign(n.players.find(x => x.id === id), patch));
+
+  const rec = s.ok ? gameRecord(ev, s) : null;
+  const held = toAg(ev.buys.filter(b => b.paid).reduce((t, b) => t + b.amt, 0)) - toAg(ev.players.reduce((t, p) => t + (p.cashRecv || 0), 0));
+  if (!players.length) return html`<section className="panel"><div className="empty"><h2>אין עדיין קניות</h2><p>ההתחשבנות מתחילה מהקניות. רשום קודם מי קנה ובכמה בלשונית "שחקנים וקניות".</p></div></section>`;
+  return html`<div className="col">
+    <section className="panel col" style=${{ gap: '12px' }}>
+      <h3 style=${{ margin: 0 }}>איך שילמו על הקניות?</h3>
+      <${Choice} value=${ev.bank.mode} options=${[['end', 'כולם מתחשבנים בסוף'], ['banker', 'שילמו במזומן לבנקאי']]} onChange=${v => upd(n => { n.bank.mode = v; n.buys.forEach(b => { b.paid = v === 'banker'; }); })} />
+      ${banker ? html`<div className="fgrid" style=${{ maxWidth: '340px' }}><label className="field"><span className="lbl">מי הבנקאי (מחזיק את הכסף)</span>
+          <select className="inp" value=${ev.bank.banker || ''} onChange=${e => upd(n => { n.bank.banker = e.target.value || null; })}>
+            <option value="">בחר...</option>${ev.players.map(p => html`<option key=${p.id} value=${p.id}>${p.name}</option>`)}</select></label></div>
+        <p className="plain" style=${{ margin: 0 }}>כל קנייה שסומנה "שולם" נחשבת ככסף שכבר אצל הבנקאי. ההעברות למטה הן רק מה שעוד חסר${s.banker ? ` – וחלק מהן הבנקאי משלם מהקופה. אצל ${s.banker.name} אמורים להיות עכשיו ${shek(held)} במזומן` : ''}.</p>`
+        : html`<p className="plain" style=${{ margin: 0 }}>אף אחד לא שילם בזמן המשחק: מי שהפסיד מעביר בסוף למי שהרוויח (ביט, פייבוקס או מזומן).</p>`}
+    </section>
+    <section className="panel">
+      <h3>ספירת צ׳יפים בסוף</h3>
+      <p className="plain" style=${{ marginTop: 0 }}>ספרו את הצ׳יפים של כל שחקן ורשמו. מי שהפסיד הכל – 0. מי שיצא מוקדם – רשמו כמה צ׳יפים היו לו כשיצא.</p>
+      ${players.map(r => { const p = r.p, net = r.c == null ? null : r.c - r.b; return html`<div key=${p.id} className="count-row">
+        <b>${p.name}${p.hero && p.name !== 'אני' ? html` <span className="muted small">(אני)</span>` : null}</b>
+        <span className="muted small">קנה ${shek(r.b)}</span>
+        <div className="num-wrap"><input className="inp mono" type="number" inputMode="numeric" min="0" step="5" aria-label=${'צ׳יפים של ' + p.name} placeholder="צ׳יפים"
+          value=${p.final == null ? '' : p.final} onChange=${e => setP(p.id, { final: numOrNull(e.target.value) })} />
+          <button type="button" className="linkbtn sm" onClick=${() => setP(p.id, { final: 0 })}>0</button></div>
+        <span className="count-net">${r.c == null ? html`<span className="muted">—</span>` : html`<b className="mono"><bdi dir="ltr" className=${net > 0 ? 'pos-net' : net < 0 ? 'neg-net' : ''}>${sshek(net)}</bdi></b><small className="muted">יצא עם ${shek(r.c)}</small>`}</span>
+        ${banker ? html`<details className="count-cash"><summary>קיבל כסף מהקופה במזומן?</summary>
+          <div className="num-wrap"><input className="inp mono" type="number" inputMode="numeric" min="0" aria-label=${'מזומן ש' + p.name + ' קיבל מהבנקאי'} value=${p.cashRecv || ''} placeholder="0" onChange=${e => setP(p.id, { cashRecv: numOrNull(e.target.value) || 0 })} /><span className="muted small">₪</span></div></details>` : null}
+      </div>`; })}
+      <div className=${'count-bar ' + (s.missing.length ? '' : s.diff ? 'bad' : 'good')}>
+        <span>נספרו <b className="mono">${nf(s.counted * ev.cps / 100)}</b> מתוך <b className="mono">${nf(s.bought * ev.cps / 100)}</b> צ׳יפים (${counted}/${players.length} שחקנים)</span>
+        <span>${s.missing.length ? `חסרה ספירה: ${s.missing.map(p => p.name).join(', ')}` : !s.diff ? 'הספירה מסתדרת ✓' : s.diff < 0 ? `חסרים ${nf(-s.diff * ev.cps / 100)} צ׳יפים (${shek(-s.diff)})` : `יש ${nf(s.diff * ev.cps / 100)} צ׳יפים יותר מדי (${shek(s.diff)})`}</span>
+      </div>
+      ${!s.missing.length && s.diff ? html`<div style=${{ marginTop: '12px' }}><${Choice} label="מה עושים עם ההפרש?" value=${ev.diffMode} options=${[['fix', 'נספור שוב'], ['split', 'לחלק שווה בשווה בין כולם']]} onChange=${v => upd(n => { n.diffMode = v; })} /></div>` : null}
+    </section>
+    <section className="panel col" style=${{ gap: '12px' }}>
+      <h3 style=${{ margin: 0 }}>מי משלם למי</h3>
+      ${s.needBanker ? html`<p className="muted" style=${{ margin: 0 }}>בחר למעלה מי הבנקאי.</p>`
+        : s.missing.length ? html`<p className="muted" style=${{ margin: 0 }}>החישוב יופיע כשכל השחקנים ייספרו.</p>`
+        : s.blocked ? html`<p className="muted" style=${{ margin: 0 }}>הספירה לא מסתדרת עם הקניות. ספרו שוב, או בחרו לחלק את ההפרש.</p>`
+        : html`<${React.Fragment}>
+          ${s.transfers.length ? html`<div className="col" style=${{ gap: '8px' }}>${s.transfers.map(t => { const k = xferKey(t), done = !!(ev.done || {})[k]; return html`<label key=${k} className=${'xfer' + (done ? ' done' : '')}>
+            <span className="xfer-who">${xferWho(t)}</span>
+            <b className="mono amt">${shek(t.ag)}</b>
+            <span className="xfer-chk small"><input type="checkbox" checked=${done} onChange=${e => upd(n => { n.done = { ...n.done, [k]: e.target.checked }; })} /> שולם</span>
+          </label>`; })}</div>
+          <p className="plain" style=${{ margin: 0 }}>${s.transfers.length === 1 ? 'העברה אחת סוגרת את כל החשבון.' : `${s.transfers.length} העברות סוגרות את כל החשבון – במקום שכל אחד יתחשבן עם כולם.`}</p>`
+            : html`<p style=${{ margin: 0 }}>אין העברות – כולם יצאו מאוזנים.</p>`}
+          ${s.diff ? html`<p className="plain" style=${{ margin: 0 }}>ההפרש בספירה (${shek(Math.abs(s.diff))}) חולק שווה בשווה בין ${players.length} השחקנים.</p>` : null}
+          <div className="tbl-wrap"><table className="tbl"><thead><tr><th>שחקן</th><th>קנה</th><th>יצא עם</th><th>רווח / הפסד</th></tr></thead><tbody>
+            ${[...players].sort((a, b) => b.net - a.net).map(r => html`<tr key=${r.p.id}><td>${r.p.name}</td><td className="mono">${shek(r.b)}</td><td className="mono">${shek(r.out)}</td>
+              <td className="mono"><bdi dir="ltr" className=${r.net > 0 ? 'pos-net' : r.net < 0 ? 'neg-net' : ''}>${sshek(r.net)}</bdi></td></tr>`)}
+          </tbody></table></div>
+          <div className="btn-row">
+            <button type="button" className="linkbtn" onClick=${async () => setCopy(await copyText(gameText(rec)) ? 'ok' : 'fail')}>${copy === 'ok' ? 'הועתק ✓' : 'העתק סיכום לקבוצה'}</button>
+            ${closing ? html`<${React.Fragment}><span className="muted small">לסגור את הערב? התוצאות יישמרו בהיסטוריה, והקניות והספירה יתאפסו. השחקנים נשמרים.</span>
+                <button type="button" className="linkbtn danger" onClick=${() => { const gs = load(GAMES_KEY, []); save(GAMES_KEY, [rec, ...gs].slice(0, 200)); setEv(newEvening(ev)); setClosing(false); onClosed(); }}>כן, לסגור ולשמור</button>
+                <button type="button" className="linkbtn" onClick=${() => setClosing(false)}>ביטול</button><//>`
+              : html`<button type="button" className="linkbtn" onClick=${() => setClosing(true)}>סגור את הערב ושמור בהיסטוריה</button>`}
+          </div>
+          ${heroIn ? html`<p className="plain" style=${{ margin: 0 }}>בסיכום לקבוצה תופיע בשם "אני". כדי שיהיה ברור מי זה – שנה את השם שלך בלשונית "קניות".</p>` : null}
+          ${copy === 'fail' ? html`<pre className="copy-fallback">${gameText(rec)}</pre>` : null}
+        <//>`}
+    </section>
+  </div>`;
+}
+function GameHistory(){
+  const [games, setGames] = useState(() => load(GAMES_KEY, []));
+  const [confirm, setConfirm] = useState(null);
+  const [copied, setCopied] = useState(null);
+  const put = gs => { setGames(gs); save(GAMES_KEY, gs); };
+  if (!games.length) return html`<section className="panel"><div className="empty"><h2>עוד אין ערבים שמורים</h2><p>בסוף כל ערב, אחרי ההתחשבנות, לחץ "סגור את הערב ושמור בהיסטוריה". כאן תראה את כל הערבים ואת המאזן המצטבר של כל שחקן.</p></div></section>`;
+  const tot = {};
+  games.forEach(g => g.players.forEach(r => { const t = tot[r.name] || (tot[r.name] = { name: r.name, n: 0, net: 0, won: 0, best: -Infinity }); t.n++; t.net += r.net; if (r.net > 0) t.won++; t.best = Math.max(t.best, r.net); }));
+  const table = Object.values(tot).sort((a, b) => b.net - a.net);
+  return html`<div className="col">
+    <section className="panel">
+      <h3>המאזן המצטבר – ${games.length === 1 ? 'ערב אחד' : `${games.length} ערבים`}</h3>
+      <div className="tbl-wrap"><table className="tbl"><thead><tr><th>שחקן</th><th>ערבים</th><th className="hide-sm">ערבים ברווח</th><th className="hide-sm">הערב הכי טוב</th><th>סה״כ</th></tr></thead><tbody>
+        ${table.map(t => html`<tr key=${t.name}><td>${t.name}</td><td className="mono">${t.n}</td><td className="mono hide-sm">${t.won}</td><td className="mono hide-sm"><bdi dir="ltr">${sshek(t.best)}</bdi></td>
+          <td className="mono"><bdi dir="ltr" className=${t.net > 0 ? 'pos-net' : t.net < 0 ? 'neg-net' : ''}>${sshek(t.net)}</bdi></td></tr>`)}
+      </tbody></table></div>
+    </section>
+    <section className="panel">
+      <h3>הערבים</h3>
+      <div className="hands">${games.map(g => { const top = [...g.players].sort((a, b) => b.net - a.net)[0]; return html`<details key=${g.id}>
+        <summary className="game-sum"><span className="mono">${dateHe(g.started || g.ts)}</span><span>${g.players.length} שחקנים · קנו ${shek(g.total)}</span><span className="muted small">${top ? `הכי הרוויח: ${top.name} ${sshek(top.net)}` : ''}</span></summary>
+        <div className="hbody">
+          <div className="tbl-wrap"><table className="tbl"><thead><tr><th>שחקן</th><th>קנה</th><th>יצא עם</th><th>רווח / הפסד</th></tr></thead><tbody>
+            ${[...g.players].sort((a, b) => b.net - a.net).map(r => html`<tr key=${r.name}><td>${r.name}</td><td className="mono">${shek(r.b)}</td><td className="mono">${shek(r.out)}</td><td className="mono"><bdi dir="ltr" className=${r.net > 0 ? 'pos-net' : r.net < 0 ? 'neg-net' : ''}>${sshek(r.net)}</bdi></td></tr>`)}
+          </tbody></table></div>
+          ${g.transfers.length ? html`<ul className="bul">${g.transfers.map((t, i) => html`<li key=${i}>${t.from} משלם ל${t.to}: <b className="mono">${shek(t.ag)}</b></li>`)}</ul>` : null}
+          <div className="btn-row">
+            <button type="button" className="linkbtn sm" onClick=${async () => setCopied(await copyText(gameText(g)) ? g.id : null)}>${copied === g.id ? 'הועתק ✓' : 'העתק סיכום'}</button>
+            ${confirm === g.id ? html`<${React.Fragment}><button type="button" className="linkbtn danger sm" onClick=${() => { put(games.filter(x => x.id !== g.id)); setConfirm(null); }}>כן, למחוק</button><button type="button" className="linkbtn sm" onClick=${() => setConfirm(null)}>ביטול</button><//>`
+              : html`<button type="button" className="linkbtn danger sm" onClick=${() => setConfirm(g.id)}>מחק את הערב</button>`}
+          </div>
+        </div>
+      </details>`; })}</div>
+    </section>
+  </div>`;
+}
+function GameSettings({ ev, setEv, upd }){
+  const [confirmNew, setConfirmNew] = useState(false);
+  const total = tableMoney(ev), R = ev.rules;
+  const numSet = (path, v) => upd(n => { const x = numOrNull(v); if (x == null || (x <= 0 && path !== 'r.potManual')) return; if (path.startsWith('r.')) n.rules[path.slice(2)] = x; else n[path] = x; });
+  return html`<div className="col">
+    <section className="panel col" style=${{ gap: '12px' }}>
+      <h3 style=${{ margin: 0 }}>חוקי הקנייה</h3>
+      <div className="callout">
+        <b>הקופה הכללית הערב: ${nf(total)} ₪</b> <span className="muted">${R.potManual != null ? '(הוזן ידנית)' : '(סכום הקניות של כל השחקנים)'}</span>
+        <p style=${{ margin: '6px 0 0' }}>${total >= R.bigAt ? `עברנו ${nf(R.bigAt)} ₪ – קנייה חוזרת עד ${R.bigCap} ₪, למי שיש פחות מ-${R.bigCap} ₪ בערימה.` : `קנייה חוזרת עד ${R.cap} ₪, למי שיש פחות מ-${R.cap} ₪ בערימה. מעל ${nf(R.bigAt)} ₪ בקופה הכללית: עד ${R.bigCap} ₪.`} תקרת הפסד לשחקן: ${nf(R.stopLoss)} ₪ לערב, כולל הכניסה הראשונה.</p>
+      </div>
+      <label className="switch" style=${{ alignSelf: 'flex-start' }}><input id="r-enforce" type="checkbox" checked=${R.enforce} onChange=${e => upd(n => { n.rules.enforce = e.target.checked; })} />לא לאפשר קנייה שעוברת את החוקים</label>
+      <div className="fgrid">
+        <${NumIn} id="r-cap" label="קנייה חוזרת עד (₪)" value=${R.cap} step=${5} onChange=${v => numSet('r.cap', v)} />
+        <${NumIn} id="r-bigat" label="קנייה מורחבת מקופה של (₪)" value=${R.bigAt} step=${50} onChange=${v => numSet('r.bigAt', v)} />
+        <${NumIn} id="r-bigcap" label="קנייה מורחבת עד (₪)" value=${R.bigCap} step=${5} onChange=${v => numSet('r.bigCap', v)} />
+        <${NumIn} id="r-stop" label="תקרת הפסד לערב (₪)" value=${R.stopLoss} step=${50} onChange=${v => numSet('r.stopLoss', v)} />
+      </div>
+      <label className="switch" style=${{ alignSelf: 'flex-start' }}><input id="r-manual" type="checkbox" checked=${R.potManual != null} onChange=${e => upd(n => { n.rules.potManual = e.target.checked ? tableMoney(n) : null; })} />להזין את הקופה הכללית ידנית</label>
+      ${R.potManual != null ? html`<${NumIn} id="r-pot" label="הקופה הכללית (₪)" value=${R.potManual} step=${10} onChange=${v => numSet('r.potManual', v)} />` : null}
+      <p className="plain" style=${{ margin: 0 }}>איך פירשנו את החוקים: "הקופה הכללית" = כל הכסף שכל השחקנים קנו בו הערב. הכניסה הראשונה של שחקן לא נחשבת קנייה חוזרת. תקרת ההפסד נבדקת לפי כל מה שהשחקן קנה – כך שקנייה שתעבור את התקרה לא מותרת. אם אצלכם זה עובד אחרת, אפשר לשנות את המספרים, להזין את הקופה ידנית, או לכבות את האכיפה.</p>
+    </section>
+    <section className="panel col" style=${{ gap: '12px' }}>
+      <h3 style=${{ margin: 0 }}>הגדרות המשחק</h3>
+      <div className="fgrid">
+        <${NumIn} id="g-cps" label="צ׳יפים לכל ₪" value=${ev.cps} step=${1} onChange=${v => numSet('cps', v)} />
+        <${NumIn} id="g-sb" label="בליינד קטן" value=${ev.sb} step=${1} onChange=${v => numSet('sb', v)} />
+        <${NumIn} id="g-bb" label="בליינד גדול" value=${ev.bb} step=${1} onChange=${v => numSet('bb', v)} />
+        <${NumIn} id="g-norm" label="פתיחה רגילה בשולחן" value=${ev.norm} cps=${ev.cps} onChange=${v => numSet('norm', v)} />
+        <${NumIn} id="g-seats" label="שחקנים בשולחן" value=${ev.seats} step=${1} onChange=${v => numSet('seats', v)} />
+        <${NumIn} id="g-start" label="כניסה רגילה (צ׳יפים)" value=${ev.startChips} cps=${ev.cps} onChange=${v => numSet('startChips', v)} />
+      </div>
+      <${Choice} label="איך השולחן משחק (כשלא הגדרת סגנון לשחקן)" value=${ev.tableStyle} options=${ADV_STYLE_KEYS.map(k => [k, ADV_STYLES[k].he])} onChange=${v => upd(n => { n.tableStyle = v; })} />
+      <p className="plain" style=${{ margin: 0 }}>"פתיחה רגילה" ו"איך השולחן משחק" משמשים את היועץ החי: כל ההמלצות לפני הפלופ נמדדות ביחס לפתיחה הרגילה.</p>
+    </section>
+    <div style=${{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+      ${confirmNew ? html`<${React.Fragment}><span className="muted">להתחיל ערב חדש בלי לשמור? הקניות, הספירה ויומן היועץ יימחקו. השחקנים נשמרים.</span>
+          <button className="linkbtn danger" onClick=${() => { setEv(newEvening(ev)); setConfirmNew(false); }}>כן, ערב חדש</button>
+          <button className="linkbtn" onClick=${() => setConfirmNew(false)}>ביטול</button><//>`
+        : html`<button className="linkbtn danger" onClick=${() => setConfirmNew(true)}>ערב חדש בלי לשמור</button>`}
+    </div>
+  </div>`;
+}
+const GAME_SUBS = [['players', 'קניות'], ['end', 'התחשבנות'], ['history', 'היסטוריה'], ['settings', 'חוקים']];
+function GameView(){
+  const [ev, setEv, upd] = useEvening();
+  const [sub, setSub] = useState(GAME_MEM.sub || 'players');
+  useEffect(() => { GAME_MEM.sub = sub; }, [sub]);
+  const active = ev.players.filter(p => p.buyIns > 0);
+  return html`<div className="col">
+    <section className="panel col" style=${{ gap: '12px' }}>
+      <div className="scn">
+        <h2 className="scn-title">ניהול המשחק</h2>
+        <span className="tag">במשחק <b>${active.length}</b></span>
+        <span className="tag">קופה כללית <b>${nf(tableMoney(ev))} ₪</b></span>
+        <span className="tag">קנייה חוזרת עד <b>${rebuyCap(ev)} ₪</b></span>
+      </div>
+      <div className="seg subtabs" role="group" aria-label="ניהול המשחק">${GAME_SUBS.map(([k, n]) => html`<button key=${k} type="button" aria-pressed=${sub === k} onClick=${() => setSub(k)}>${n}</button>`)}</div>
+    </section>
+    ${sub === 'players' ? html`<${GamePlayers} ev=${ev} upd=${upd} />` : null}
+    ${sub === 'end' ? html`<${GameEnd} ev=${ev} setEv=${setEv} upd=${upd} onClosed=${() => setSub('history')} />` : null}
+    ${sub === 'history' ? html`<${GameHistory} />` : null}
+    ${sub === 'settings' ? html`<${GameSettings} ev=${ev} setEv=${setEv} upd=${upd} />` : null}
   </div>`;
 }
 
@@ -3912,7 +4228,7 @@ const STORE_KEY = 'felt-lab-stats-v1';
 const PREF_KEY = 'felt-lab-prefs-v1';
 function load(key, fallback){ try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch (e){ return fallback; } }
 function save(key, v){ try { localStorage.setItem(key, JSON.stringify(v)); } catch (e){} }
-const TABS = [['learn','מדריך'],['live','יועץ חי'],['pre','Pre-Flop'],['post','Post-Flop'],['sim','משחק מול המחשב'],['range','טווחים'],['stats','התקדמות']];
+const TABS = [['learn','מדריך'],['live','יועץ חי'],['game','ניהול משחק'],['pre','Pre-Flop'],['post','Post-Flop'],['sim','משחק מול המחשב'],['range','טווחים'],['stats','התקדמות']];
 function TermSheet({ i, onClose }){
   useEffect(() => {
     const f = e => { if (e.key === 'Escape') onClose(); };
@@ -3950,7 +4266,8 @@ function App(){
     </header>
     <main>
       ${tab === 'learn' ? html`<${LearnView} goTo=${goTo} />` : null}
-      ${tab === 'live' ? html`<${LiveView} />` : null}
+      ${tab === 'live' ? html`<${LiveView} goTo=${goTo} />` : null}
+      ${tab === 'game' ? html`<${GameView} />` : null}
       ${tab === 'pre' ? html`<${PreflopTrainer} record=${record} intuition=${intuition} />` : null}
       ${tab === 'post' ? html`<${PostflopTrainer} record=${record} intuition=${intuition} />` : null}
       ${tab === 'sim' ? html`<${SimView} record=${record} />` : null}
